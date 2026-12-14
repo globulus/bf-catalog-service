@@ -1,0 +1,17 @@
+Project checks run by Feature QA (WI-0001 pass 1, RUN-20261214T160747Z-feature-qa), branch head aa77602, host JDK 25.0.4.1
+
+1) ./mvnw -B -q test -Dtest=CatalogServiceSearchOrderTest,CatalogServiceTest -> exit 0
+   CatalogServiceSearchOrderTest: tests=1 failures=0 errors=0 (searchSortsByNameThenId)
+   CatalogServiceTest: tests=8 failures=0 errors=0 (incl. productsWithTheSameNameAreEachOnOnePage)
+   Read: searchSortsByNameThenId asserts the Pageable sort equals Sort.by("name").and(Sort.by("id")).
+   productsWithTheSameNameAreEachOnOnePage pages 6 products (4 sharing a name) at pageSize 2 and asserts every created id once, names ascending, same-name ids ascending.
+   Neither asserts the 437/200th/201st shape; that shape was checked on the stack (FR-0004.AC-5-api-paging.txt).
+
+2) ./mvnw -B verify -> exit 1 (BUILD FAILURE)
+   CategoryApiTest 2/0, CatalogServiceSearchOrderTest 1/0, PriceTest 2/0, CatalogServiceTest 8/0 (tests/failed)
+   ProductControllerTest: tests=4 errors=4 - "Failed to load ApplicationContext"; root cause:
+   "Java 25 (69) is not supported by the current version of Byte Buddy which officially supports Java 24 (68)" (Mockito @MockBean of CatalogService, byte-buddy 1.15.11).
+
+3) ./mvnw -B -q test -Dtest=ProductControllerTest -DargLine=-Dnet.bytebuddy.experimental=true -> exit 0 (all 4 pass when Byte Buddy may run on Java 25)
+
+4) ./mvnw -B -q -Popenapi test -> exit 0 (OpenApiSpecExportTest)

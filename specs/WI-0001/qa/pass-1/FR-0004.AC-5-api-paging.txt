@@ -1,0 +1,56 @@
+FR-0004.AC-5 (server part) -- WI-0001 Feature QA pass 1, RUN-20261214T160747Z-feature-qa
+Evidence dir: /Users/Shared/Globuli-bf/worktrees/ShopStack/WI-0001/specs/WI-0001/qa/pass-1
+Stack: slot 1 (shopfront-slot1), catalog-service built from feature/WI-0001 @ aa77602, http://localhost:7082, Postgres 16
+Data made through POST /api/products (the stack had no products): 437 active products "QA Product 0001".."QA Product 0437", where #200 and #201 are both named "QA Product 0200" (ids 1 and 2, created first; id 1 then updated by PUT /api/products/1 so its row moves in the table); the rest created in descending name order.
+
+== Paging the whole catalog with pageSize=200 ==
+  GET http://localhost:7082/api/products?pageSize=200&page=0 -> 200 items=200 total=437
+  GET http://localhost:7082/api/products?pageSize=200&page=1 -> 200 items=200 total=437
+  GET http://localhost:7082/api/products?pageSize=200&page=2 -> 200 items=37 total=437
+  GET http://localhost:7082/api/products?pageSize=200&page=3 -> 200 items=0 total=437
+  listed: 437, distinct ids: 437, any id twice: false, any id missing: false
+  order equals (name asc, id asc): true
+  shared-name products at position: id 1 -> #200, id 2 -> #201
+  #437: {"id":3,"name":"QA Product 0437"}
+
+== Paging the whole catalog with pageSize=1 ==
+  438 requests GET http://localhost:7082/api/products?pageSize=1&page=0..437, all 200, last one empty
+  listed: 437, distinct ids: 437, any id twice: false, any id missing: false
+  order equals (name asc, id asc): true
+  shared-name products at position: id 1 -> #200, id 2 -> #201
+  #437: {"id":3,"name":"QA Product 0437"}
+
+== Paging the whole catalog with pageSize=2 ==
+  220 requests GET http://localhost:7082/api/products?pageSize=2&page=0..219, all 200, last one empty
+  listed: 437, distinct ids: 437, any id twice: false, any id missing: false
+  order equals (name asc, id asc): true
+  shared-name products at position: id 1 -> #200, id 2 -> #201
+  #437: {"id":3,"name":"QA Product 0437"}
+
+== Paging the whole catalog with pageSize=7 ==
+  64 requests GET http://localhost:7082/api/products?pageSize=7&page=0..63, all 200, last one empty
+  listed: 437, distinct ids: 437, any id twice: false, any id missing: false
+  order equals (name asc, id asc): true
+  shared-name products at position: id 1 -> #200, id 2 -> #201
+  #437: {"id":3,"name":"QA Product 0437"}
+
+GET http://localhost:7082/api/products?pageSize=1&page=199 -> 200
+  {"items":[{"id":1,"sku":"QA1-SHARED-B","name":"QA Product 0200","description":"moved row","categoryId":null,"active":true,"price":null}],"total":437,"page":199,"pageSize":1}
+
+GET http://localhost:7082/api/products?pageSize=1&page=200 -> 200
+  {"items":[{"id":2,"sku":"QA1-SHARED-A","name":"QA Product 0200","description":null,"categoryId":null,"active":true,"price":null}],"total":437,"page":200,"pageSize":1}
+
+GET http://localhost:7082/api/products?pageSize=200&page=0 -> last/first items: first={"id":437,"name":"QA Product 0001"} last={"id":1,"name":"QA Product 0200"}
+
+GET http://localhost:7082/api/products?pageSize=200&page=1 -> last/first items: first={"id":2,"name":"QA Product 0200"} last={"id":40,"name":"QA Product 0400"}
+
+== Search q="QA Product 0437" ==
+  GET http://localhost:7082/api/products?pageSize=200&page=0&q=QA%20Product%200437 -> 200 items=1 total=1
+  GET http://localhost:7082/api/products?pageSize=200&page=1&q=QA%20Product%200437 -> 200 items=0 total=1
+  {"id":3,"sku":"QA1-0437","name":"QA Product 0437"}
+
+== Search q="QA Product 0200" ==
+  GET http://localhost:7082/api/products?pageSize=200&page=0&q=QA%20Product%200200 -> 200 items=2 total=2
+  GET http://localhost:7082/api/products?pageSize=200&page=1&q=QA%20Product%200200 -> 200 items=0 total=2
+  {"id":1,"sku":"QA1-SHARED-B","name":"QA Product 0200"}
+  {"id":2,"sku":"QA1-SHARED-A","name":"QA Product 0200"}
