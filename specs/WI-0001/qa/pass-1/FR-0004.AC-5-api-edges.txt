@@ -1,0 +1,13 @@
+Edge probes, GET /api/products on slot 1 (WI-0001 Feature QA pass 1)
+GET /api/products?pageSize=0 -> 200 items=1 total=437 page=0 pageSize=1 firstIds=[437]
+GET /api/products?pageSize=-5 -> 200 items=1 total=437 page=0 pageSize=1 firstIds=[437]
+GET /api/products?pageSize=500 -> 200 items=200 total=437 page=0 pageSize=200 firstIds=[437,436,435]
+GET /api/products?page=-1&pageSize=2 -> 200 items=2 total=437 page=0 pageSize=2 firstIds=[437,436]
+GET /api/products?page=abc -> 400 {"timestamp":"2026-12-14T16:09:34.294+00:00","status":400,"error":"Bad Request","path":"/api/products"}
+GET /api/products?pageSize=200&page=99 -> 200 items=0 total=437 page=99 pageSize=200 firstIds=[]
+GET /api/products?q=%20%20%20&pageSize=1 -> 200 items=1 total=437 page=0 pageSize=1 firstIds=[437]
+GET /api/products?q=%25&pageSize=5 -> 200 items=5 total=437 page=0 pageSize=5 firstIds=[437,436,435]
+GET /api/products?q=%C4%91&pageSize=5 -> 200 items=0 total=0 page=0 pageSize=5 firstIds=[]
+
+GET /v3/api-docs -> paths["/api/products"].get: {"summary":"Search products","description":"Sorted by name, then id. Only active products unless activeOnly=false."}
+openapi version: 3.0.1

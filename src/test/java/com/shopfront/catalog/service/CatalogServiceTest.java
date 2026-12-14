@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -87,6 +88,32 @@ class CatalogServiceTest {
         assertThat(byCategory.items()).extracting(ProductResponse::name)
                 .containsExactly("Electric grinder", "Hand grinder");
         assertThat(byText.items()).extracting(ProductResponse::sku).containsExactly("GR-200");
+    }
+
+    @Test
+    void productsWithTheSameNameAreEachOnOnePage() {
+        // FR-0004.AC-5 (server part): the 200th/201st boundary, scaled to pageSize 2.
+        List<Long> created = new ArrayList<>();
+        created.add(catalogService.create(new CreateProductRequest("WI1-ZZ", "Zz WI-0001", null, null, null)).id());
+        for (int i = 1; i <= 4; i++) {
+            created.add(catalogService.create(
+                    new CreateProductRequest("WI1-SAME-" + i, "Same name WI-0001", null, null, null)).id());
+        }
+        created.add(catalogService.create(new CreateProductRequest("WI1-AA", "Aa WI-0001", null, null, null)).id());
+
+        List<ProductResponse> listed = new ArrayList<>();
+        for (int page = 0; ; page++) {
+            ProductPage result = catalogService.search(null, "WI-0001", true, page, 2);
+            if (result.items().isEmpty()) {
+                break;
+            }
+            listed.addAll(result.items());
+        }
+
+        assertThat(listed).extracting(ProductResponse::id).containsExactlyInAnyOrderElementsOf(created);
+        assertThat(listed).extracting(ProductResponse::name).isSorted();
+        assertThat(listed).filteredOn(p -> p.name().equals("Same name WI-0001"))
+                .extracting(ProductResponse::id).hasSize(4).isSorted();
     }
 
     @Test

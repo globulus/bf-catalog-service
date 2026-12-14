@@ -39,7 +39,7 @@ public class CatalogService {
     @Transactional(readOnly = true)
     public ProductPage search(Long categoryId, String q, boolean activeOnly, int page, int pageSize) {
         String query = (q == null || q.isBlank()) ? null : q.trim();
-        PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(pageSize, 1), 200), Sort.by("name"));
+        PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(pageSize, 1), 200), Sort.by("name").and(Sort.by("id")));
         Page<Product> result = products.search(categoryId, query, activeOnly, pageable);
         Instant now = Instant.now();
         // TODO: one price query per product. Fine for a page of 20, not for the export job.

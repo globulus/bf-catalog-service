@@ -35,7 +35,7 @@ public class ProductController {
     }
 
     @GetMapping
-    @Operation(summary = "Search products", description = "Sorted by name. Only active products unless activeOnly=false.")
+    @Operation(summary = "Search products", description = "Sorted by name, then id. Only active products unless activeOnly=false.")
     public ProductPage search(@RequestParam(required = false) Long categoryId,
                               @RequestParam(required = false) String q,
                               @RequestParam(defaultValue = "true") boolean activeOnly,
